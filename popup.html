@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pluma Estilográfica</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body { width: 460px; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #ffffff; color: #1c1917; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #fafaf9; border-bottom: 1px solid #e7e5e4; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 30px; height: 30px; border-radius: 8px; background: #141619; color: #fef3c7; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .brand h1 { font-family: Georgia, serif; font-size: 16px; font-weight: 600; color: #1c1917; }
+    .brand p { font-size: 11px; color: #78716c; }
+    .ink-group { display: flex; gap: 4px; background: #f5f5f4; padding: 3px; border-radius: 10px; border: 1px solid #e7e5e4; }
+    .ink-btn { display: flex; align-items: center; gap: 6px; border: none; background: transparent; padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 500; color: #57534e; cursor: pointer; transition: all 0.15s; }
+    .ink-btn.active { background: #ffffff; color: #1c1917; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-black { background: #141619; }
+    .dot-blue { background: #0d3b8c; }
+    main { padding: 14px 16px; }
+    .stage { position: relative; border: 1px solid #e7e5e4; border-radius: 12px; background-color: #fcfbf9; background-image: radial-gradient(#d6d3d1 0.6px, transparent 0.6px); background-size: 16px 16px; overflow: hidden; }
+    .guide { pointer-events: none; position: absolute; left: 28px; right: 28px; bottom: 38px; border-bottom: 1px dashed #d6d3d1; display: flex; justify-content: space-between; padding-bottom: 3px; font-size: 10px; color: #a8a29e; letter-spacing: 0.06em; }
+    canvas { position: relative; z-index: 2; width: 100%; height: 210px; display: block; cursor: crosshair; touch-action: none; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .nibs { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #78716c; }
+    .nib-btn { border: none; background: transparent; padding: 4px 8px; border-radius: 6px; font-size: 11px; color: #57534e; cursor: pointer; }
+    .nib-btn.active { background: #e7e5e4; color: #1c1917; font-weight: 600; }
+    .actions { display: flex; gap: 4px; }
+    .act-btn { border: none; background: transparent; padding: 5px 9px; border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer; color: #44403c; }
+    .act-btn:hover:not(:disabled) { background: #f5f5f4; }
+    .act-btn.danger { color: #e11d48; }
+    .act-btn.danger:hover:not(:disabled) { background: #fff1f2; }
+    .act-btn:disabled { opacity: 0.35; cursor: default; }
+    .assist-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid #f5f5f4; display: flex; flex-direction: column; gap: 6px; }
+    .assist-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+    .assist-title { font-weight: 600; color: #44403c; }
+    .assist-badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #f5f5f4; color: #44403c; }
+    .assist-row { display: flex; align-items: center; gap: 8px; font-size: 10px; color: #a8a29e; }
+    #assistRange { flex: 1; -webkit-appearance: none; appearance: none; height: 5px; border-radius: 99px; background: linear-gradient(to right, #141619 0%, #141619 var(--pct, 60%), #e7e5e4 var(--pct, 60%), #e7e5e4 100%); outline: none; cursor: pointer; }
+    #assistRange::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #141619; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: #fafaf9; border-top: 1px solid #e7e5e4; gap: 8px; }
+    label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #57534e; cursor: pointer; }
+    .footer-actions { display: flex; align-items: center; gap: 6px; }
+    .copy-btn { border: 1px solid #d6d3d1; background: #ffffff; color: #1c1917; padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+    .copy-btn:hover { background: #f5f5f4; border-color: #a8a29e; }
+    .download-btn { border: none; background: #141619; color: #ffffff; padding: 9px 15px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    .download-btn:hover { background: #292524; }
+    .status { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: #1c1917; color: #fff; font-size: 11px; padding: 6px 12px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 20; }
+    .status.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">✒</div>
+      <div>
+        <h1>Pluma Estilográfica</h1>
+        <p>Firma PNG transparente</p>
+      </div>
+    </div>
+    <div class="ink-group">
+      <button id="blackBtn" class="ink-btn active"><span class="dot dot-black"></span>Negro</button>
+      <button id="blueBtn" class="ink-btn"><span class="dot dot-blue"></span>Azul</button>
+    </div>
+  </header>
+  <main>
+    <div class="stage">
+      <div class="guide"><span>×</span><span>FIRME AQUÍ</span></div>
+      <canvas id="pad"></canvas>
+    </div>
+    <div class="toolbar">
+      <div class="nibs">
+        <span>Plumín:</span>
+        <button data-nib="fine" class="nib-btn">Fino</button>
+        <button data-nib="medium" class="nib-btn active">Medio</button>
+        <button data-nib="broad" class="nib-btn">Grueso</button>
+      </div>
+      <div class="actions">
+        <button id="undoBtn" class="act-btn" disabled>Deshacer</button>
+        <button id="clearBtn" class="act-btn danger" disabled>Limpiar</button>
+      </div>
+    </div>
+    <div class="assist-box">
+      <div class="assist-head">
+        <span class="assist-title">Asistente de trazo</span>
+        <span id="assistBadge" class="assist-badge">60% · Profesional</span>
+      </div>
+      <div class="assist-row">
+        <span>Libre</span>
+        <input id="assistRange" type="range" min="0" max="100" value="60" style="--pct: 60%;" />
+        <span>Caligráfico</span>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <label><input type="checkbox" id="trimCheck" checked /> Recortar márgenes</label>
+    <div class="footer-actions">
+      <button id="copyBtn" class="copy-btn">Copiar</button>
+      <button id="saveBtn" class="download-btn">Descargar .PNG</button>
+    </div>
+  </footer>
+  <div id="statusToast" class="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
